@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nhắn tinn hihi</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0d0d; --surface: #141414; --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18); --text: #f0f0f0; --muted: #666;
+    --red: #e05252; --green: #52c47a;
+  }
+  html { background: var(--bg); color: var(--text); font-family: 'Inter','Segoe UI',sans-serif; font-size: 15px; }
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 3rem 1.25rem 4rem; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 200px 200px; pointer-events: none; z-index: 0;
+  }
+  .wrap { width: 100%; max-width: 500px; position: relative; z-index: 1; }
+  .header { margin-bottom: 3rem; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .title { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .title span { color: var(--muted); }
+  .subtitle { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+  .tab { background: none; border: none; padding: 10px 0; margin-right: 24px; font-size: 13px; color: var(--muted); cursor: pointer; font-family: inherit; border-bottom: 1.5px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; letter-spacing: 0.02em; }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  label { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  input[type=text], input[type=password], textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 14px; padding: 12px 14px; border-radius: 8px; outline: none; transition: border-color .2s; }
+  input:focus, textarea:focus { border-color: var(--border-hover); }
+  textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; cursor: pointer; user-select: none; }
+  .toggle-box { width: 36px; height: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; position: relative; transition: background .2s; }
+  .toggle-box::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--muted); border-radius: 50%; transition: left .2s, background .2s; }
+  .toggle-row.on .toggle-box { background: rgba(255,255,255,0.1); border-color: var(--border-hover); }
+  .toggle-row.on .toggle-box::after { left: 19px; background: var(--text); }
+  .toggle-label { font-size: 13px; color: var(--muted); }
+  .toggle-row.on .toggle-label { color: var(--text); }
+  .btn { width: 100%; padding: 13px; background: var(--text); color: #0d0d0d; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.03em; cursor: pointer; font-family: inherit; transition: opacity .2s, transform .1s; }
+  .btn:hover { opacity: 0.9; } .btn:active { transform: scale(0.99); } .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn.ghost { background: none; color: var(--muted); border: 1px solid var(--border); font-weight: 400; }
+  .btn.ghost:hover { border-color: var(--border-hover); color: var(--text); }
+  .btn.del { background: none; color: var(--red); border: 1px solid rgba(224,82,82,0.3); width: auto; padding: 5px 12px; font-size: 12px; font-weight: 400; }
+  .alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+  .alert.success { background: rgba(82,196,122,0.08); color: var(--green); border: 1px solid rgba(82,196,122,0.2); }
+  .alert.error { background: rgba(224,82,82,0.08); color: var(--red); border: 1px solid rgba(224,82,82,0.2); }
+  .msg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 10px; transition: border-color .2s; }
+  .msg-card:hover { border-color: var(--border-hover); }
+  .msg-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .msg-sender { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted); padding: 3px 10px; border-radius: 999px; }
+  .msg-sender.named { color: #ccc; border-color: rgba(255,255,255,0.12); }
+  .msg-text { font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .msg-time { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .msg-count { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 3rem 0; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="eyebrow">// message board</div>
+    <h1 class="title">Gửi lời<br/><span>iu thương.</span></h1>
+    <p class="subtitle">Để lại tên hoặc gửi ẩn danh — mình sẽ đọc hết.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('send')">Gửi tin nhắn</button>
+    <button class="tab" onclick="switchTab('admin')">Admin</button>
+  </div>
+
+  <!-- SEND -->
+  <div id="view-send">
+    <div id="alert-ok" class="alert success hidden">Đã gửi! Cảm ơn bạn nhé ✦</div>
+    <div id="alert-err" class="alert error hidden">Có lỗi xảy ra, thử lại nhé.</div>
+    <div class="field">
+      <label>Nội dung</label>
+      <textarea id="msg-text" placeholder="Viết gì đó cho mình..."></textarea>
+    </div>
+    <div class="toggle-row" id="anon-toggle" onclick="toggleAnon()">
+      <div class="toggle-box"></div>
+      <span class="toggle-label">Gửi ẩn danh</span>
+    </div>
+    <div class="field" id="name-field">
+      <label>Hint để mình biết bạn là ai 🤫 <span style="color:#444;text-transform:none;letter-spacing:0">(tuỳ chọn)</span></label>
+      <input type="text" id="sender-name" placeholder="Nhập tên..." />
+    </div>
+    <button class="btn" id="send-btn" onclick="sendMsg()">Gửi →</button>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="view-admin" class="hidden">
+    <div id="admin-login">
+      <div id="alert-pw" class="alert error hidden">Sai mật khẩu.</div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="pw-input" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <button class="btn" onclick="doLogin()">Đăng nhập →</button>
+    </div>
+    <div id="admin-panel" class="hidden">
+      <div class="admin-top">
+        <span class="msg-count" id="msg-count">0 tin nhắn</span>
+        <button class="btn ghost" onclick="doLogout()" style="width:auto;padding:7px 14px;font-size:12px">Đăng xuất</button>
+      </div>
+      <div id="msg-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CẤU HÌNH — điền 2 giá trị này từ Supabase dashboard ───────────────────
+const SUPABASE_URL  = "https://opojzakmnwbqhulnrorp.supabase.co";  // Project URL
+const ANON_KEY      = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wb2p6YWttbndicWh1bG5yb3JwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NTAxNDMsImV4cCI6MjA4OTEyNjE0M30.ggaAn7ntExuuOkwI7fJrPU5_YVLB19lJJCfQlOHAIeM";   // anon/public key  — dùng để INSERT
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Password admin = service_role key của Supabase
+// Lấy tại: Supabase > Settings > API > service_role key
+// Dài ~200 ký tự, bắt đầu bằng "eyJ..."
+// Chỉ bạn biết, không lưu trong code
+
+let isAnon = false, serviceKey = "";
+
+const anonHeaders = {
+  "Content-Type": "application/json",
+  "apikey": ANON_KEY,
+  "Authorization": `Bearer ${ANON_KEY}`
+};
+
+function adminHeaders(key) {
+  return {
+    "Content-Type": "application/json",
+    "apikey": key,
+    "Authorization": `Bearer ${key}`,
+    "Prefer": "return=representation"
+  };
+}
+
+function toggleAnon() {
+  isAnon = !isAnon;
+  document.getElementById("anon-toggle").classList.toggle("on", isAnon);
+  document.getElementById("name-field").classList.toggle("hidden", isAnon);
+}
+
+async function sendMsg() {
+  const content = document.getElementById("msg-text").value.trim();
+  if (!content) return;
+  const name = isAnon ? null : (document.getElementById("sender-name").value.trim() || null);
+  const btn = document.getElementById("send-btn");
+  btn.disabled = true; btn.textContent = "Đang gửi...";
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/messages`, {
+      method: "POST",
+      headers: anonHeaders,
+      body: JSON.stringify({ name, content })
+    });
+    if (!r.ok) throw new Error();
+    document.getElementById("msg-text").value = "";
+    document.getElementById("sender-name").value = "";
+    showAlert("alert-ok");
+  } catch { showAlert("alert-err"); }
+  btn.disabled = false; btn.textContent = "Gửi →";
+}
+
+async function doLogin() {
+  const key = document.getElementById("pw-input").value.trim();
+  // Thử dùng key để đọc — nếu được thì đúng, không thì sai
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/messages?order=ts.desc&limit=1`, {
+    headers: adminHeaders(key)
+  });
+  if (r.ok) {
+    serviceKey = key;
+    document.getElementById("alert-pw").classList.add("hidden");
+    document.getElementById("admin-login").classList.add("hidden");
+    document.getElementById("admin-panel").classList.remove("hidden");
+    loadMsgs();
+  } else {
+    document.getElementById("alert-pw").classList.remove("hidden");
+  }
+}
+
+function doLogout() {
+  serviceKey = "";
+  document.getElementById("admin-panel").classList.add("hidden");
+  document.getElementById("admin-login").classList.remove("hidden");
+  document.getElementById("pw-input").value = "";
+}
+
+async function loadMsgs() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/messages?order=ts.desc`, {
+    headers: adminHeaders(serviceKey)
+  });
+  const msgs = await r.json();
+  const list = document.getElementById("msg-list");
+  document.getElementById("msg-count").textContent = msgs.length + " tin nhắn";
+  if (!msgs.length) { list.innerHTML = '<div class="empty">// chưa có tin nhắn nào</div>'; return; }
+  list.innerHTML = msgs.map(m => `
+    <div class="msg-card" id="c${m.id}">
+      <div class="msg-meta">
+        <span class="msg-sender${m.name ? ' named' : ''}">${m.name || 'ẩn danh'}</span>
+        <button class="btn del" onclick="delMsg(${m.id})">Xoá</button>
+      </div>
+      <div class="msg-text">${esc(m.content)}</div>
+      <div class="msg-time">${new Date(m.ts).toLocaleString('vi-VN')}</div>
+    </div>`).join("");
+}
+
+async function delMsg(id) {
+  await fetch(`${SUPABASE_URL}/rest/v1/messages?id=eq.${id}`, {
+    method: "DELETE",
+    headers: adminHeaders(serviceKey)
+  });
+  document.getElementById("c" + id)?.remove();
+  const cur = parseInt(document.getElementById("msg-count").textContent);
+  document.getElementById("msg-count").textContent = (cur - 1) + " tin nhắn";
+}
+
+function switchTab(t) {
+  document.getElementById("view-send").classList.toggle("hidden", t !== "send");
+  document.getElementById("view-admin").classList.toggle("hidden", t !== "admin");
+  document.querySelectorAll(".tab").forEach((el, i) =>
+    el.classList.toggle("active", t === "send" ? i === 0 : i === 1));
+}
+
+function showAlert(id) {
+  const el = document.getElementById(id);
+  el.classList.remove("hidden");
+  setTimeout(() => el.classList.add("hidden"), 3500);
+}
+
+function esc(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>
